@@ -1,0 +1,392 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.app{background:#e8f4fb;min-height:100vh;font-family:var(--font-sans)}
+.topbar{background:#1a6fa3;padding:14px 20px;display:flex;align-items:center;justify-content:space-between}
+.topbar-logo{display:flex;align-items:center;gap:10px}
+.topbar-icon{width:32px;height:32px;background:#2ecc71;border-radius:8px;display:flex;align-items:center;justify-content:center}
+.topbar-icon svg{width:18px;height:18px;fill:white}
+.topbar-title{font-size:17px;font-weight:500;color:white}
+.topbar-title span{font-size:12px;color:#b3d9f0;display:block;font-weight:400}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.live-dot{width:8px;height:8px;border-radius:50%;background:#2ecc71;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.live-txt{font-size:12px;color:#b3d9f0}
+.clock{font-size:13px;color:white;font-weight:500}
+
+.tab-bar{background:#1560a0;display:flex;padding:0 16px}
+.tab{padding:10px 18px;font-size:13px;color:#b3d9f0;cursor:pointer;border-bottom:2px solid transparent;transition:.2s;white-space:nowrap}
+.tab.active{color:white;border-bottom-color:#2ecc71;font-weight:500}
+.tab:hover:not(.active){color:white}
+
+.page{display:none;padding:16px}
+.page.active{display:block}
+
+.metrics-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:16px}
+.mcard{background:white;border:0.5px solid #c2dff0;border-radius:10px;padding:12px 14px}
+.mcard-label{font-size:11px;color:#5a8aaa;margin-bottom:4px}
+.mcard-val{font-size:22px;font-weight:500;color:#0c3a5c}
+.mcard-unit{font-size:12px;color:#5a8aaa;margin-left:2px}
+.mcard-sub{font-size:11px;color:#2ecc71;margin-top:2px}
+
+.section-title{font-size:14px;font-weight:500;color:#0c3a5c;margin-bottom:10px}
+
+.dev-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:18px}
+.dev-card{background:white;border:1.5px solid #c2dff0;border-radius:12px;padding:14px;transition:.2s}
+.dev-card.on{border-color:#2ecc71;background:#f0fdf6}
+.dev-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.dev-icon-wrap{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;background:#ddeefa}
+.dev-card.on .dev-icon-wrap{background:#d4f5e2}
+.dev-name{font-size:13px;font-weight:500;color:#0c3a5c;margin-bottom:2px}
+.dev-room{font-size:11px;color:#5a8aaa}
+.dev-state{font-size:12px;color:#5a8aaa;margin-bottom:10px}
+.dev-card.on .dev-state{color:#1a9e55}
+
+.btn-toggle{width:100%;padding:7px 0;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:none;transition:.15s}
+.btn-on{background:#2ecc71;color:white}
+.btn-on:hover{background:#27b864}
+.btn-off{background:#d0e9f7;color:#185f8a}
+.btn-off:hover{background:#b8d9ef}
+
+.log-table{width:100%;background:white;border-radius:12px;border:0.5px solid #c2dff0;overflow:hidden}
+.log-table table{width:100%;border-collapse:collapse;font-size:12px}
+.log-table th{background:#1a6fa3;color:white;padding:9px 12px;text-align:left;font-weight:500}
+.log-table td{padding:8px 12px;border-bottom:0.5px solid #ddeefa;color:#0c3a5c;vertical-align:middle}
+.log-table tr:last-child td{border-bottom:none}
+.log-table tr:nth-child(even) td{background:#f4faff}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:10px;font-size:11px;font-weight:500}
+.badge-on{background:#d4f5e2;color:#0f6e40}
+.badge-off{background:#fde8e8;color:#a32d2d}
+.badge-dot{width:5px;height:5px;border-radius:50%}
+.badge-on .badge-dot{background:#2ecc71}
+.badge-off .badge-dot{background:#e24b4a}
+
+.filter-row{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.filter-btn{padding:5px 14px;border-radius:16px;font-size:12px;border:0.5px solid #b3d0e8;background:white;color:#185f8a;cursor:pointer;transition:.15s}
+.filter-btn.active{background:#2ecc71;border-color:#2ecc71;color:white}
+.filter-btn:hover:not(.active){background:#e8f4fb}
+
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:18px}
+.sum-card{background:white;border:0.5px solid #c2dff0;border-radius:12px;padding:14px}
+.sum-name{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.sum-name-txt{font-size:13px;font-weight:500;color:#0c3a5c}
+.sum-row{display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px}
+.sum-key{color:#5a8aaa}
+.sum-val{color:#0c3a5c;font-weight:500}
+
+.notif-banner{background:#fff8e1;border:0.5px solid #f5c742;border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:12px;color:#7a5800;display:flex;align-items:center;gap:8px}
+.notif-icon{width:16px;height:16px;background:#f5c742;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;color:white;flex-shrink:0}
+</style>
+
+<!-- LOGIN SCREEN -->
+<div id="login-page" style="display:flex;align-items:center;justify-content:center;height:100vh;background:#e8f4fb;font-family:sans-serif">
+  <div style="background:white;padding:30px;border-radius:12px;width:300px;box-shadow:0 4px 20px rgba(0,0,0,0.1)">
+    <h2 style="text-align:center;color:#1a6fa3;margin-bottom:20px">SmartHome🏠 Login</h2>
+    
+    <input id="username" placeholder="Enter Username" style="width:100%;padding:10px;margin-bottom:12px;border:1px solid #ccc;border-radius:6px">
+    
+    <input id="password" type="password" placeholder="Enter Password" style="width:100%;padding:10px;margin-bottom:16px;border:1px solid #ccc;border-radius:6px">
+    
+    <button onclick="login()" style="width:100%;padding:10px;background:#2ecc71;color:white;border:none;border-radius:6px;cursor:pointer">
+      Login
+    </button>
+
+    <p id="error-msg" style="color:red;font-size:12px;margin-top:10px;text-align:center"></p>
+  </div>
+</div>
+
+<div class="app" id="main-app" style="display:none">
+  <div class="topbar">
+    <div class="topbar-logo">
+      <div class="topbar-icon"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></div>
+      <div><div class="topbar-title">SmartHome🏠 <span>Home Automation Hub with IOT</span></div></div>
+    </div>
+    <div class="topbar-right">
+      <div class="live-dot"></div><div class="live-txt">Live</div>
+      <div class="clock" id="clk">--:--</div>
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <div class="tab active" onclick="showTab('dashboard')">Dashboard</div>
+    <div class="tab" onclick="showTab('appliances')">Appliances</div>
+    <div class="tab" onclick="showTab('log')">Activity Log</div>
+    <div class="tab" onclick="showTab('summary')">Summary</div>
+  </div>
+
+  <div class="page active" id="tab-dashboard">
+    <div class="metrics-row">
+      <div class="mcard"><div class="mcard-label">Devices On</div><div class="mcard-val" id="d-on">0</div><div class="mcard-sub">of 12 total</div></div>
+      <div class="mcard"><div class="mcard-label">Power Use</div><div class="mcard-val" id="d-power">0<span class="mcard-unit">W</span></div><div class="mcard-sub" id="d-solar-cover">Solar covering</div></div>
+      <div class="mcard"><div class="mcard-label">Temp</div><div class="mcard-val">24<span class="mcard-unit">°C</span></div><div class="mcard-sub">Comfortable</div></div>
+      <div class="mcard"><div class="mcard-label">Solar</div><div class="mcard-val">3.8<span class="mcard-unit">kW</span></div><div class="mcard-sub" style="color:#1a6fa3">Generating</div></div>
+    </div>
+
+    <div class="section-title">Quick controls</div>
+    <div id="dash-grid" class="dev-grid"></div>
+
+    <div class="section-title">Recent activity</div>
+    <div class="log-table" id="dash-log-wrap">
+      <table><thead><tr><th>Time</th><th>Appliance</th><th>Action</th><th>Room</th></tr></thead>
+      <tbody id="dash-log"></tbody></table>
+    </div>
+  </div>
+
+  <div class="page" id="tab-appliances">
+    <div class="filter-row">
+      <button class="filter-btn active" onclick="filterApps('all',this)">All</button>
+      <button class="filter-btn" onclick="filterApps('on',this)">On</button>
+      <button class="filter-btn" onclick="filterApps('off',this)">Off</button>
+      <button class="filter-btn" onclick="filterApps('kitchen',this)">Kitchen</button>
+      <button class="filter-btn" onclick="filterApps('bedroom',this)">Bedroom</button>
+      <button class="filter-btn" onclick="filterApps('living',this)">Living Room</button>
+    </div>
+    <div id="app-grid" class="dev-grid"></div>
+  </div>
+
+  <div class="page" id="tab-log">
+    <div class="filter-row">
+      <button class="filter-btn active" onclick="filterLog('all',this)">All events</button>
+      <button class="filter-btn" onclick="filterLog('on',this)">Turned on</button>
+      <button class="filter-btn" onclick="filterLog('off',this)">Turned off</button>
+    </div>
+    <div class="log-table">
+      <table><thead><tr><th>#</th><th>Time</th><th>Appliance</th><th>Room</th><th>Status</th><th>Power</th></tr></thead>
+      <tbody id="full-log"></tbody></table>
+    </div>
+  </div>
+
+  <div class="page" id="tab-summary">
+    <div id="sum-notif" class="notif-banner" style="display:none">
+      <div class="notif-icon">!</div><span id="sum-notif-txt"></span>
+    </div>
+    <div class="metrics-row">
+      <div class="mcard"><div class="mcard-label">Total on</div><div class="mcard-val" id="s-on">0</div></div>
+      <div class="mcard"><div class="mcard-label">Total off</div><div class="mcard-val" id="s-off">12</div></div>
+      <div class="mcard"><div class="mcard-label">Events today</div><div class="mcard-val" id="s-events">0</div></div>
+      <div class="mcard"><div class="mcard-label">Watts used</div><div class="mcard-val" id="s-watts">0<span class="mcard-unit">W</span></div></div>
+    </div>
+    <div class="section-title">Per-appliance summary</div>
+    <div id="sum-grid" class="summary-grid"></div>
+  </div>
+</div>
+
+<script>
+
+  const users = {
+  "chandru": "1234",
+  "elango": "1234",
+  "kishore": "1234"
+};
+  const admin = {
+  "admin": "admin123"
+};
+
+ let currentRole = "user";
+
+function setRole(role, element){
+  currentRole = role;
+
+  // UI active highlight
+  document.querySelectorAll('.role-tab').forEach(btn => {
+    btn.classList.remove('active');
+  });
+  element.classList.add('active');
+}
+
+function login(){
+  const user = document.getElementById("username").value.toLowerCase();
+  const pass = document.getElementById("password").value;
+
+  if(currentRole === "admin"){
+    if(admin[user] && admin[user] === pass){
+      document.getElementById("login-page").style.display = "none";
+      document.getElementById("main-app").style.display = "block";
+
+      document.getElementById("user-display").textContent = "Welcome Admin 👑";
+    } else {
+      document.getElementById("error-msg").textContent = "Invalid admin credentials";
+    }
+  } 
+  else {
+    if(users[user] && users[user] === pass){
+      document.getElementById("login-page").style.display = "none";
+      document.getElementById("main-app").style.display = "block";
+
+      document.getElementById("user-display").textContent =
+        "Welcome, " + user.charAt(0).toUpperCase() + user.slice(1);
+    } else {
+      document.getElementById("error-msg").textContent = "Invalid username or password";
+    }
+  }
+}
+
+const appliances = [
+  {id:'coffee', name:'Coffee Maker', icon:'☕', room:'Kitchen', roomKey:'kitchen', watts:800, on:false, toggles:0},
+  {id:'dish',   name:'Dishwasher',  icon:'🍽', room:'Kitchen', roomKey:'kitchen', watts:1200, on:false, toggles:0},
+  {id:'fridge', name:'Refrigerator',icon:'🧊', room:'Kitchen', roomKey:'kitchen', watts:150,  on:true,  toggles:0},
+  {id:'micro',  name:'Microwave',   icon:'📦', room:'Kitchen', roomKey:'kitchen', watts:900,  on:false, toggles:0},
+  {id:'washer', name:'Washing Machine',icon:'🌀',room:'Utility',roomKey:'living', watts:500,  on:false, toggles:0},
+  {id:'tv',     name:'Smart TV',    icon:'📺', room:'Living Room',roomKey:'living', watts:120, on:true, toggles:0},
+  {id:'ac',     name:'Air Conditioner',icon:'❄',room:'Living Room',roomKey:'living',watts:1500,on:false,toggles:0},
+  {id:'fan',    name:'Ceiling Fan', icon:'💨', room:'Bedroom', roomKey:'bedroom', watts:75,   on:true,  toggles:0},
+  {id:'lamp',   name:'Bedside Lamp',icon:'💡', room:'Bedroom', roomKey:'bedroom', watts:10,   on:false, toggles:0},
+  {id:'heater', name:'Room Heater', icon:'🔥', room:'Bedroom', roomKey:'bedroom', watts:2000, on:false, toggles:0},
+  {id:'solar',  name:'Solar Inverter',icon:'☀', room:'Rooftop', roomKey:'living', watts:0,    on:true,  toggles:0},
+  {id:'router', name:'Wi-Fi Router',icon:'📡', room:'Living Room',roomKey:'living',watts:15,  on:true,  toggles:0},
+];
+
+const logEntries = [];
+let logFilter = 'all';
+let appFilter = 'all';
+let eventCount = 0;
+
+function now(){
+  return new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+
+function addLog(a, action){
+  eventCount++;
+  logEntries.unshift({time:now(), name:a.name, room:a.room, action, watts:a.watts, id:a.id});
+  if(logEntries.length>60) logEntries.pop();
+  renderDashLog();
+  renderFullLog();
+  renderSummary();
+}
+
+function toggle(id){
+  const a = appliances.find(x=>x.id===id);
+  a.on = !a.on;
+  a.toggles++;
+  addLog(a, a.on?'on':'off');
+  renderDashGrid();
+  renderAppGrid();
+  renderSummary();
+  updateMetrics();
+  showSumNotif(a);
+}
+
+function showSumNotif(a){
+  const el = document.getElementById('sum-notif');
+  const txt = document.getElementById('sum-notif-txt');
+  txt.textContent = `${a.name} turned ${a.on?'ON':'OFF'} at ${now()} — ${a.room}`;
+  el.style.display='flex';
+  clearTimeout(window._notifTimer);
+  window._notifTimer = setTimeout(()=>el.style.display='none',4000);
+}
+
+function cardHTML(a, showroom){
+  return `<div class="dev-card${a.on?' on':''}" id="card-${a.id}">
+    <div class="dev-card-top">
+      <div class="dev-icon-wrap" style="font-size:18px">${a.icon}</div>
+      <span class="badge ${a.on?'badge-on':'badge-off'}"><span class="badge-dot"></span>${a.on?'ON':'OFF'}</span>
+    </div>
+    <div class="dev-name">${a.name}</div>
+    <div class="dev-room">${a.room}</div>
+    <div class="dev-state">${a.on?a.watts+'W — Running':'Idle — 0W'}</div>
+    <button class="btn-toggle ${a.on?'btn-on':'btn-off'}" onclick="toggle('${a.id}')">${a.on?'Turn Off':'Turn On'}</button>
+  </div>`;
+}
+
+function renderDashGrid(){
+  document.getElementById('dash-grid').innerHTML = appliances.map(a=>cardHTML(a,true)).join('');
+}
+
+function renderAppGrid(){
+  const list = appliances.filter(a=>{
+    if(appFilter==='on') return a.on;
+    if(appFilter==='off') return !a.on;
+    if(appFilter==='kitchen') return a.roomKey==='kitchen';
+    if(appFilter==='bedroom') return a.roomKey==='bedroom';
+    if(appFilter==='living') return a.roomKey==='living';
+    return true;
+  });
+  document.getElementById('app-grid').innerHTML = list.length
+    ? list.map(a=>cardHTML(a,true)).join('')
+    : '<div style="color:#5a8aaa;font-size:13px;padding:20px">No appliances match this filter.</div>';
+}
+
+function renderDashLog(){
+  const rows = logEntries.slice(0,6).map(e=>`<tr>
+    <td>${e.time}</td>
+    <td>${e.name}</td>
+    <td><span class="badge ${e.action==='on'?'badge-on':'badge-off'}"><span class="badge-dot"></span>${e.action==='on'?'Turned ON':'Turned OFF'}</span></td>
+    <td>${e.room}</td>
+  </tr>`).join('');
+  document.getElementById('dash-log').innerHTML = rows || '<tr><td colspan="4" style="color:#5a8aaa;text-align:center;padding:16px">No events yet — toggle a device above.</td></tr>';
+}
+
+function renderFullLog(){
+  const list = logFilter==='all' ? logEntries : logEntries.filter(e=>e.action===logFilter);
+  const rows = list.map((e,i)=>`<tr>
+    <td style="color:#5a8aaa">${list.length-i}</td>
+    <td>${e.time}</td>
+    <td>${e.name}</td>
+    <td>${e.room}</td>
+    <td><span class="badge ${e.action==='on'?'badge-on':'badge-off'}"><span class="badge-dot"></span>${e.action==='on'?'ON':'OFF'}</span></td>
+    <td>${e.action==='on'?e.watts+'W':'0W'}</td>
+  </tr>`).join('');
+  document.getElementById('full-log').innerHTML = rows || '<tr><td colspan="6" style="color:#5a8aaa;text-align:center;padding:16px">No events yet.</td></tr>';
+}
+
+function renderSummary(){
+  const onCount = appliances.filter(a=>a.on).length;
+  const offCount = appliances.length - onCount;
+  const watts = appliances.filter(a=>a.on).reduce((s,a)=>s+a.watts,0);
+  document.getElementById('s-on').textContent = onCount;
+  document.getElementById('s-off').textContent = offCount;
+  document.getElementById('s-events').textContent = eventCount;
+  document.getElementById('s-watts').innerHTML = watts+'<span class="mcard-unit">W</span>';
+
+  document.getElementById('sum-grid').innerHTML = appliances.map(a=>`
+    <div class="sum-card">
+      <div class="sum-name">
+        <span style="font-size:16px">${a.icon}</span>
+        <span class="sum-name-txt">${a.name}</span>
+        <span class="badge ${a.on?'badge-on':'badge-off'}" style="margin-left:auto"><span class="badge-dot"></span>${a.on?'ON':'OFF'}</span>
+      </div>
+      <div class="sum-row"><span class="sum-key">Room</span><span class="sum-val">${a.room}</span></div>
+      <div class="sum-row"><span class="sum-key">Power</span><span class="sum-val">${a.on?a.watts+'W':'0W'}</span></div>
+      <div class="sum-row"><span class="sum-key">Toggles</span><span class="sum-val">${a.toggles}</span></div>
+    </div>`).join('');
+}
+
+function updateMetrics(){
+  const onCount = appliances.filter(a=>a.on).length;
+  const watts = appliances.filter(a=>a.on).reduce((s,a)=>s+a.watts,0);
+  document.getElementById('d-on').textContent = onCount;
+  document.getElementById('d-power').innerHTML = watts+'<span class="mcard-unit">W</span>';
+}
+
+function filterApps(f, btn){
+  appFilter = f;
+  document.querySelectorAll('#tab-appliances .filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderAppGrid();
+}
+
+function filterLog(f, btn){
+  logFilter = f;
+  document.querySelectorAll('#tab-log .filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderFullLog();
+}
+
+function showTab(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+setInterval(()=>{
+  document.getElementById('clk').textContent = new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+},1000);
+
+renderDashGrid();
+renderAppGrid();
+renderDashLog();
+renderFullLog();
+renderSummary();
+updateMetrics();
+</script>
